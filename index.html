@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DrogaDitão — Saúde pra Todo Mundo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00c56e;
+    --green-dark: #009c57;
+    --green-light: #d0f5e5;
+    --blue: #1355ff;
+    --blue-dark: #0a3bbf;
+    --blue-light: #dce8ff;
+    --navy: #071b4f;
+    --white: #f8fffe;
+    --gray: #f0f4f8;
+    --text: #0d1f3c;
+    --muted: #607a96;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--text);
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  /* ── MODAL PANFLETO ─────────────────────────────── */
+  #modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(7, 27, 79, 0.82);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    animation: fadeIn .4s ease;
+    overflow-y: auto;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  #modal-card {
+    background: linear-gradient(135deg, #071b4f 0%, #0e3580 50%, #071b4f 100%);
+    border-radius: 20px;
+    max-width: 540px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 3px var(--green);
+    animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+    margin: auto;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(.7) translateY(30px); opacity: 0; }
+    to   { transform: scale(1) translateY(0);     opacity: 1; }
+  }
+
+  .modal-deco {
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,197,110,.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .modal-deco2 {
+    position: absolute; bottom: -80px; left: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(19,85,255,.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .modal-badge {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .3rem .9rem;
+    border-radius: 999px;
+    margin-bottom: .8rem;
+  }
+
+  .modal-body {
+    padding: 2rem 1.5rem 1.8rem;
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 7vw, 2.2rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: .5rem;
+  }
+  .modal-title span { color: var(--green); }
+
+  .modal-subtitle {
+    font-size: .9rem;
+    color: rgba(255,255,255,.75);
+    margin-bottom: 1.4rem;
+    line-height: 1.5;
+  }
+
+  .modal-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .modal-info-box {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    padding: .8rem .6rem;
+  }
+  .modal-info-box .label {
+    font-size: .6rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--green);
+    font-weight: 600;
+    margin-bottom: .25rem;
+  }
+  .modal-info-box .value {
+    font-family: 'Syne', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .modal-teams {
+    background: rgba(0,197,110,.12);
+    border: 1px solid rgba(0,197,110,.3);
+    border-radius: 12px;
+    padding: .9rem 1rem;
+    margin-bottom: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    flex-wrap: wrap;
+  }
+  .team-chip {
+    background: rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: .5rem .8rem;
+    text-align: center;
+  }
+  .team-chip .school { font-size: .65rem; color: rgba(255,255,255,.6); }
+  .team-chip .name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: .85rem;
+  }
+  .vs-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .modal-cta {
+    font-size: .82rem;
+    color: rgba(255,255,255,.6);
+    margin-bottom: 1.2rem;
+    font-style: italic;
+  }
+
+  .modal-close-btn {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color: #fff;
+    border: none;
+    padding: .85rem 2rem;
+    border-radius: 999px;
+    font-family: 'Syne', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 8px 24px rgba(0,197,110,.45);
+    letter-spacing: .03em;
+    width: 100%;
+    touch-action: manipulation;
+  }
+  .modal-close-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,197,110,.55); }
+
+  .modal-x {
+    position: absolute; top: .8rem; right: .8rem;
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,.1);
+    border: none; border-radius: 50%;
+    color: rgba(255,255,255,.7);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+    z-index: 2;
+    touch-action: manipulation;
+  }
+  .modal-x:hover { background: rgba(255,255,255,.2); }
+
+  /* ── MODAL CONTATO ──────────────────────────────── */
+  #contact-overlay {
+    position: fixed; inset: 0;
+    background: rgba(7, 27, 79, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  #contact-overlay.active {
+    display: flex;
+    animation: fadeIn .3s ease;
+  }
+  #contact-card {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25), 0 0 0 3px var(--green);
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+    text-align: center;
+    margin: auto;
+  }
+  .contact-top {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--green-dark) 100%);
+    padding: 1.8rem 1.5rem 1.3rem;
+    position: relative;
+  }
+  .contact-emoji { font-size: 2.5rem; display: block; margin-bottom: .4rem; }
+  .contact-top h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem; font-weight: 800; color: #fff; line-height: 1.2;
+  }
+  .contact-top p { color: rgba(255,255,255,.8); font-size: .82rem; margin-top: .3rem; }
+  .contact-body { padding: 1.5rem 1.5rem 1.8rem; }
+  .contact-msg {
+    background: var(--green-light);
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .contact-msg p { font-size: .9rem; color: var(--navy); line-height: 1.6; }
+  .contact-msg strong { color: var(--green-dark); font-weight: 700; }
+  .contact-where {
+    display: flex; align-items: center; justify-content: center; gap: .6rem;
+    background: var(--blue-light);
+    border-radius: 12px;
+    padding: .85rem 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .contact-where span { font-size: 1.3rem; flex-shrink: 0; }
+  .contact-where p { font-size: .85rem; color: var(--navy); font-weight: 500; text-align: left; }
+  .contact-where p strong { display: block; font-family: 'Syne', sans-serif; font-size: .95rem; color: var(--blue-dark); }
+  .contact-close-btn {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+    color: #fff; border: none; padding: .85rem 2rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-size: .92rem; font-weight: 700;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 8px 24px rgba(19,85,255,.35); width: 100%;
+    touch-action: manipulation;
+  }
+  .contact-close-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(19,85,255,.45); }
+  .contact-x {
+    position: absolute; top: .7rem; right: .7rem;
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,.2); border: none; border-radius: 50%;
+    color: #fff; font-size: .95rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s; touch-action: manipulation;
+  }
+  .contact-x:hover { background: rgba(255,255,255,.35); }
+
+  /* ── HEADER / NAVBAR ────────────────────────────── */
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e8f0f8;
+    position: sticky; top: 0; z-index: 100;
+    padding: 0 1rem;
+    width: 100%;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo-img {
+    height: 52px; width: auto; max-width: 110px;
+    object-fit: contain; display: block;
+  }
+  .logo-area { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .logo-mark {
+    width: auto; height: 50px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--green) 100%);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgb(2, 18, 49);
+    flex-shrink: 0; overflow: hidden; padding: 4px;
+  }
+  .logo-text {
+    text-align: right; font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem; color: var(--navy); white-space: nowrap;
+  }
+  .logo-text span { color: var(--green); }
+  .logo-tagline {
+    font-size: .6rem; color: var(--muted); font-weight: 400;
+    letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  }
+  nav { display: flex; gap: 1.5rem; flex-shrink: 0; }
+  nav a {
+    font-size: .85rem; font-weight: 500; color: var(--muted);
+    text-decoration: none; transition: color .2s; white-space: nowrap;
+  }
+  nav a:hover { color: var(--blue); }
+
+  /* ── HERO ───────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #f0f7ff 0%, #e6fff4 100%);
+    padding: 4rem 1.2rem 3.5rem;
+    position: relative; overflow: hidden; width: 100%;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -120px; right: -120px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(19,85,255,.08) 0%, transparent 70%);
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -100px; left: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,197,110,.1) 0%, transparent 70%);
+  }
+  .hero-inner {
+    max-width: 820px; margin: 0 auto; text-align: center; position: relative; z-index: 1;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: #fff; border: 1px solid var(--green-light); border-radius: 999px;
+    padding: .35rem .9rem; font-size: .75rem; font-weight: 500; color: var(--green-dark);
+    margin-bottom: 1.2rem; box-shadow: 0 2px 8px rgba(0,197,110,.12);
+  }
+  .hero-pill::before { content: '✦'; color: var(--green); }
+  .hero-h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.9rem, 8vw, 4rem);
+    font-weight: 800; color: var(--navy); line-height: 1.1; margin-bottom: 1rem;
+  }
+  .hero-h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-desc {
+    font-size: 1rem; color: var(--muted); line-height: 1.7;
+    max-width: 600px; margin: 0 auto 2rem;
+  }
+  .hero-stats { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--navy); line-height: 1; }
+  .stat-num span { color: var(--green); }
+  .stat-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── MISSION STRIP ──────────────────────────────── */
+  .mission-strip {
+    background: linear-gradient(90deg, var(--navy) 0%, var(--blue-dark) 100%);
+    padding: 3rem 1.2rem; width: 100%;
+  }
+  .mission-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;
+  }
+  .mission-text h2 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800; color: #fff; margin-bottom: 1rem; line-height: 1.2;
+  }
+  .mission-text h2 span { color: var(--green); }
+  .mission-text p { color: rgba(255,255,255,.7); line-height: 1.7; font-size: .95rem; }
+  .mission-values { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .value-card {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 1rem;
+  }
+  .value-icon { font-size: 1.4rem; margin-bottom: .4rem; }
+  .value-title { font-family: 'Syne', sans-serif; font-weight: 700; color: #fff; font-size: .85rem; margin-bottom: .25rem; }
+  .value-desc { font-size: .75rem; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+  /* ── PRODUCTS ───────────────────────────────────── */
+  .products-section { padding: 4rem 1.2rem; background: var(--white); width: 100%; }
+  .section-header { text-align: center; max-width: 600px; margin: 0 auto 2.5rem; padding: 0 .5rem; }
+  .section-tag {
+    display: inline-block; background: var(--green-light); color: var(--green-dark);
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: .3rem .9rem; border-radius: 999px; margin-bottom: .7rem;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 6vw, 2.6rem);
+    font-weight: 800; color: var(--navy); margin-bottom: .5rem;
+  }
+  .section-header p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+  .products-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem;
+  }
+  .product-card {
+    background: #fff; border: 1.5px solid #e8f0f8; border-radius: 18px; overflow: hidden;
+    transition: transform .25s, box-shadow .25s, border-color .25s; cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(19,85,255,.1); border-color: var(--blue-light); }
+  .card-top {
+    height: 110px; display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; position: relative; overflow: hidden;
+  }
+  .bg-blue  .card-top { background: linear-gradient(135deg, #dce8ff, #b8d4ff); }
+  .bg-green .card-top { background: linear-gradient(135deg, #d0f5e5, #a8efd0); }
+  .bg-mint  .card-top { background: linear-gradient(135deg, #d0f5f0, #a8ede5); }
+  .bg-sky   .card-top { background: linear-gradient(135deg, #ddf0ff, #b8e4ff); }
+  .bg-warm  .card-top { background: linear-gradient(135deg, #fff0d8, #ffdcaa); }
+  .bg-rose  .card-top { background: linear-gradient(135deg, #ffd8e8, #ffb8d0); }
+  .card-body { padding: 1.1rem 1.2rem 1.2rem; }
+  .card-category { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+  .card-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: .4rem; }
+  .card-desc { font-size: .8rem; color: var(--muted); line-height: 1.5; margin-bottom: .9rem; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+  .card-price .currency { font-size: .8rem; font-weight: 500; color: var(--green-dark); margin-right: .15rem; }
+  .card-btn {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+    color: #fff; border: none; padding: .5rem 1rem; border-radius: 999px;
+    font-size: .8rem; font-weight: 600; cursor: pointer;
+    transition: transform .2s, opacity .2s; font-family: 'DM Sans', sans-serif;
+    touch-action: manipulation;
+  }
+  .card-btn:hover { opacity: .88; transform: scale(1.04); }
+  .card-btn:active { transform: scale(.97); }
+
+  /* ── BANNER EVENTO ──────────────────────────────── */
+  .event-banner {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--blue-dark) 100%);
+    padding: 3rem 1.2rem; position: relative; overflow: hidden; width: 100%;
+  }
+  .event-banner::before {
+    content: '🎊'; position: absolute; font-size: 10rem; opacity: .05;
+    top: -2rem; right: -2rem; pointer-events: none;
+  }
+  .event-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .event-info { flex: 1; min-width: 240px; }
+  .event-tag {
+    display: inline-block; background: rgba(255,255,255,.15); color: #fff;
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: .28rem .8rem; border-radius: 999px; margin-bottom: .7rem;
+  }
+  .event-info h3 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.2rem, 4vw, 1.9rem);
+    font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: .6rem;
+  }
+  .event-info p { color: rgba(255,255,255,.75); font-size: .88rem; line-height: 1.6; }
+  .event-date-card {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 16px; padding: 1.3rem 1.8rem; text-align: center;
+    min-width: 160px; flex-shrink: 0;
+  }
+  .event-day { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--green); line-height: 1; }
+  .event-month { font-size: .75rem; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .5rem; }
+  .event-time {
+    background: var(--green); color: #fff; border-radius: 8px;
+    padding: .28rem .6rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem;
+  }
+
+  /* ── FOOTER ─────────────────────────────────────── */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,.5);
+    text-align: center; padding: 1.8rem 1.2rem; font-size: .8rem; width: 100%;
+  }
+  footer span { color: var(--green); }
+  footer h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(.8rem, 3vw, 1rem);
+    font-weight: 600; color: rgba(255,255,255,.4); margin-top: .5rem;
+  }
+
+  /* ── RESPONSIVE TABLET ──────────────────────────── */
+  @media (max-width: 768px) {
+    .mission-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .event-inner { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+    .event-date-card { width: 100%; }
+  }
+
+  /* ── RESPONSIVE MOBILE ──────────────────────────── */
+  @media (max-width: 600px) {
+    nav { display: none; }
+    .nav-inner { height: 58px; }
+    .logo-mark { height: 44px; }
+    .logo-img { height: 40px; max-width: 95px; }
+    .logo-text { font-size: .95rem; }
+    .logo-tagline { display: none; }
+
+    .hero { padding: 2.8rem 1rem 2.5rem; }
+    .hero-stats { gap: 1rem; }
+    .stat-num { font-size: 1.4rem; }
+
+    .mission-strip { padding: 2.5rem 1rem; }
+    .mission-values { grid-template-columns: 1fr 1fr; gap: .6rem; }
+
+    .products-section { padding: 2.5rem 1rem; }
+    .products-grid { grid-template-columns: 1fr; }
+
+    .modal-body { padding: 1.8rem 1.2rem 1.5rem; }
+    .modal-info-grid { grid-template-columns: 1fr 1fr; }
+
+    .event-banner { padding: 2.5rem 1rem; }
+    .event-date-card { padding: 1rem 1.5rem; }
+    .event-day { font-size: 2.4rem; }
+
+    .contact-body { padding: 1.2rem 1.2rem 1.5rem; }
+  }
+
+  /* ── RESPONSIVE SMALL MOBILE ────────────────────── */
+  @media (max-width: 380px) {
+    .modal-teams { flex-direction: column; align-items: center; }
+    .hero-stats { flex-direction: column; gap: .8rem; }
+    .mission-values { grid-template-columns: 1fr; }
+    .logo-text { font-size: .85rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ MODAL EVENTO ═════════════════════════════════ -->
+<div id="modal-overlay">
+  <div id="modal-card">
+    <button class="modal-x" onclick="closeModal()" aria-label="Fechar">✕</button>
+    <div class="modal-deco"></div>
+    <div class="modal-deco2"></div>
+    <div class="modal-body">
+      <span class="modal-badge">🎉 Evento Beneficente — Não Perca!</span>
+      <h2 class="modal-title">INTERCLASSE<br><span>do Bem!</span></h2>
+      <p class="modal-subtitle">Uma manhã de competição, solidariedade e muita diversão durante o intervalo escolar.</p>
+
+      <div class="modal-info-grid">
+        <div class="modal-info-box">
+          <div class="label">📅 Data</div>
+          <div class="value">10 / 04 / 2026</div>
+        </div>
+        <div class="modal-info-box">
+          <div class="label">🕙 Horário</div>
+          <div class="value">09h30 da manhã</div>
+        </div>
+        <div class="modal-info-box" style="grid-column: span 2;">
+          <div class="label">📍 Local</div>
+          <div class="value">Durante o Intervalo Escolar</div>
+        </div>
+      </div>
+
+      <div class="modal-teams">
+        <div class="team-chip">
+          <div class="school">Empresa Parceira</div>
+          <div class="name">🏥 DrogaDitão</div>
+          <div class="school">Terceiro 4</div>
+        </div>
+        <div class="vs-badge">⚔ VS</div>
+        <div class="team-chip">
+          <div class="school">Empresa Parceira</div>
+          <div class="name">💻 Techform</div>
+          <div class="school">Terceiro 2</div>
+        </div>
+      </div>
+
+
+      <button class="modal-close-btn" onclick="closeModal()">Entrar no Site →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CONTATO PRODUTO ════════════════════════ -->
+<div id="contact-overlay">
+  <div id="contact-card">
+    <div class="contact-top">
+      <button class="contact-x" onclick="closeContact()" aria-label="Fechar">✕</button>
+      <span class="contact-emoji">🛒</span>
+      <h3>Interesse no produto?</h3>
+      <p>Venha falar diretamente com a gente!</p>
+    </div>
+    <div class="contact-body">
+      <div class="contact-msg">
+        <p>Para adquirir este produto, entre em contato com a empresa <strong>DrogaDitão</strong> pessoalmente. Teremos prazer em te atender!</p>
+      </div>
+      <div class="contact-where">
+        <span>📍</span>
+        <p>Nos encontre em<strong>Terceiro Ano — Turma 4 (3º 4)</strong></p>
+      </div>
+      <button class="contact-close-btn" onclick="closeContact()">Entendido! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══════════════════════════════════════ -->
+<header>
+  <div class="nav-inner">
+    <div class="logo-area">
+      <div class="logo-mark">
+        <img class="logo-img" src="Logo.png" alt="logo">
+      </div>
+      <div>
+        <div class="logo-text">Droga<span>Ditão</span></div>
+        <div class="logo-tagline">Saúde Acessível</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#missao">Nossa Missão</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#evento">Evento</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ══ HERO ════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-pill">Farmácia beneficente com propósito social</div>
+    <h1 class="hero-h1">Saúde de qualidade<br>ao alcance de <em>todos</em></h1>
+    <p class="hero-desc">A DrogaDitão acredita que cuidar da saúde não deve ser privilégio. Com produtos acessíveis e atendimento humanizado, estamos ao lado de quem mais precisa — porque saúde é direito, não luxo.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">100<span>%</span></div><div class="stat-label">Compromisso Social</div></div>
+      <div class="stat"><div class="stat-num">6<span>+</span></div><div class="stat-label">Produtos Acessíveis</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Cuidado com as Pessoas</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MISSION ═════════════════════════════════════ -->
+<section class="mission-strip" id="missao">
+  <div class="mission-inner">
+    <div class="mission-text">
+      <h2>Nossa missão é <span>transformar vidas</span> através do acesso à saúde</h2>
+      <p>Nascemos com um propósito claro: garantir que nenhuma pessoa deixe de cuidar de sua saúde por questões financeiras. Oferecemos remédios, suplementos e produtos essenciais a preços justos, com a qualidade que você merece. Na DrogaDitão, cada produto é uma ponte entre a necessidade e o cuidado.</p>
+    </div>
+    <div class="mission-values">
+      <div class="value-card">
+        <div class="value-icon">💙</div>
+        <div class="value-title">Acessibilidade</div>
+        <div class="value-desc">Preços honestos para quem mais precisa de saúde.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🌱</div>
+        <div class="value-title">Impacto Social</div>
+        <div class="value-desc">Cada compra apoia nossa missão beneficente.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🤝</div>
+        <div class="value-title">Comunidade</div>
+        <div class="value-desc">Unimos pessoas em torno de um bem maior.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">✅</div>
+        <div class="value-title">Confiança</div>
+        <div class="value-desc">Produtos de qualidade com transparência total.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRODUCTS ════════════════════════════════════ -->
+<section class="products-section" id="produtos">
+  <div class="section-header">
+    <span class="section-tag">Nossos Produtos</span>
+    <h2>Tudo que você precisa, no preço certo</h2>
+    <p>Produtos selecionados para garantir saúde, bem-estar e prazer sem pesar no bolso. Preços em Calafioris — nossa moeda do bem!</p>
+  </div>
+
+  <div class="products-grid">
+
+    <div class="product-card bg-blue">
+      <div class="card-top">💊</div>
+      <div class="card-body">
+        <div class="card-category">Antibiótico</div>
+        <div class="card-name">Amoxilina</div>
+        <div class="card-desc">Antibiótico de amplo espectro, essencial no combate a infecções bacterianas. Qualidade garantida.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>15</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card bg-green">
+      <div class="card-top">🧠</div>
+      <div class="card-body">
+        <div class="card-category">Ansiolítico</div>
+        <div class="card-name">Rivotril</div>
+        <div class="card-desc">Medicamento para controle de ansiedade e convulsões. Usado com responsabilidade e prescrição médica.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>15</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card bg-mint">
+      <div class="card-top">🏥</div>
+      <div class="card-body">
+        <div class="card-category">Medicamentos</div>
+        <div class="card-name">Remédios Tabelados</div>
+        <div class="card-desc">Linha completa de medicamentos com preço controlado, garantindo acesso para toda a comunidade.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>10</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card bg-sky">
+      <div class="card-top">🥤</div>
+      <div class="card-body">
+        <div class="card-category">Hidratação</div>
+        <div class="card-name">Gatorade</div>
+        <div class="card-desc">Bebida isotônica para reposição de eletrólitos e energia. Perfeito para quem vive ativo.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>5</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card bg-warm">
+      <div class="card-top">🍫</div>
+      <div class="card-body">
+        <div class="card-category">Bem-estar</div>
+        <div class="card-name">Chocolate</div>
+        <div class="card-desc">Porque a saúde também passa pela alegria! Chocolate selecionado para adoçar o seu dia.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>8</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card bg-rose">
+      <div class="card-top">🧴</div>
+      <div class="card-body">
+        <div class="card-category">Cuidado Pessoal</div>
+        <div class="card-name">Creme</div>
+        <div class="card-desc">Creme hidratante para cuidados com a pele. Porque se cuidar por fora também faz bem por dentro.</div>
+        <div class="card-footer">
+          <div class="card-price"><span class="currency">₡</span>8</div>
+          <button class="card-btn" onclick="openContact()">Adquirir</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ EVENTO BANNER ═══════════════════════════════ -->
+<section class="event-banner" id="evento">
+  <div class="event-inner">
+    <div class="event-info">
+      <span class="event-tag">🏆 Evento Beneficente</span>
+      <h3>Interclasse entre DrogaDitão (3º4) e Techform (3º2)</h3>
+      <p>Uma iniciativa incrível que une competição, solidariedade e comunidade. Venha assistir ao interclasse beneficente e torcer pelo seu time favorito! O evento acontece durante o intervalo e promete muita energia.</p>
+    </div>
+    <div class="event-date-card">
+      <div class="event-month">Abril · 2026</div>
+      <div class="event-day">10</div>
+      <div class="event-month">Intervalo Escolar</div>
+      <div class="event-time">09h30 🕙</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════ -->
+<footer>
+  <p>© 2026 <span>DrogaDitão</span> — Saúde Acessível para Todos · Feito com 💚 pelo Terceiro 4</p>
+  <p><h1>Trabalho de Intervenção Cidadã</h1></p>
+</footer>
+
+<script>
+  // ── Modal Evento ──
+  function closeModal() {
+    const overlay = document.getElementById('modal-overlay');
+    overlay.style.animation = 'fadeIn .3s ease reverse forwards';
+    setTimeout(() => overlay.style.display = 'none', 280);
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Modal Contato ──
+  function openContact() {
+    const overlay = document.getElementById('contact-overlay');
+    overlay.classList.add('active');
+  }
+
+  function closeContact() {
+    const overlay = document.getElementById('contact-overlay');
+    overlay.classList.remove('active');
+  }
+
+  document.getElementById('contact-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeContact();
+  });
+
+  // ── Animação de entrada nos cards de produto ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = `popIn .45s cubic-bezier(.34,1.56,.64,1) ${i * .07}s both`;
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.product-card').forEach(card => {
+    card.style.opacity = '0';
+    observer.observe(card);
+  });
+</script>
+</body>
+</html>
